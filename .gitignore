@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.playwright-cli/
+.idea/
+.DS_Store
+*.log
+.env*
+!.env.example
+*.apk
+*.aab
+*.jks
+*.keystore
+google-services.json
+*.sqlite*
+field-and-follow-backup*.json
+ministry-app-backup*.json

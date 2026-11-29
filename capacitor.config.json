@@ -1,0 +1,11 @@
+{
+  "appId": "com.fieldandfollow.app",
+  "appName": "Field and Follow",
+  "webDir": "dist",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "LIGHT"
+    }
+  }
+}
