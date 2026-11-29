@@ -11,6 +11,10 @@ coverage/
 *.aab
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.dpapi
+keystore.properties
 google-services.json
 *.sqlite*
 field-and-follow-backup*.json

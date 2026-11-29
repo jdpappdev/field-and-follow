@@ -47,18 +47,18 @@ export function HomeView({ onOpenCalendar, onOpenContact }: HomeViewProps) {
               >
                 <span className="text-[10px] font-medium sm:text-xs">{formatDate(day, { weekday: 'short' })}</span>
                 <span className="text-base font-semibold tabular-nums sm:text-lg">{fromDateKey(day).getDate()}</span>
-                <span className={`size-1.5 rounded-full ${scheduledDays.has(day) ? day === today ? 'bg-copper' : 'bg-[#E6AE91]' : 'bg-transparent'}`} aria-hidden="true" />
+                <span className={`size-1.5 rounded-full ${scheduledDays.has(day) ? day === today ? 'bg-copper' : 'bg-copper-marker' : 'bg-transparent'}`} aria-hidden="true" />
               </button>
             ))}
           </div>
 
           <div className="glass-inset mt-4 min-w-0 rounded-[20px] p-3 sm:p-4">
-            <p className="mb-1 text-xs font-semibold text-[#F3C3A9]">Next follow-up</p>
+            <p className="mb-1 text-xs font-semibold text-copper-on-dark">Next follow-up</p>
             {next ? (
               <button
                 type="button"
                 onClick={() => onOpenCalendar(next.day)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left hover:text-[#F3C3A9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left hover:text-copper-on-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-lg font-semibold">{next.person.name}</span>

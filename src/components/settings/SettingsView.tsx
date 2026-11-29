@@ -2,20 +2,12 @@ import { HardDrive } from 'lucide-react';
 import { version } from '../../../package.json';
 import { useApp } from '../../context/AppContext';
 import { PageHeader } from '../common/PageHeader';
+import { AboutProjectCard } from './AboutProjectCard';
 import { AppearanceCard } from './AppearanceCard';
 import { BackupCard } from './BackupCard';
 
-const projectPageUrl = import.meta.env.VITE_PROJECT_PAGE_URL?.trim();
-const projectActionClass = 'inline-flex min-h-11 cursor-pointer items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out motion-safe:active:scale-95';
-const projectCardContent = (
-  <>
-    <img src="/icon-192.png" alt="" className="size-9 shrink-0 rounded-[10px]" />
-    <span className="font-heading text-base text-ink">More about this project</span>
-  </>
-);
-
 export function SettingsView() {
-  const { people, visits, territories, showToast } = useApp();
+  const { people, visits, territories } = useApp();
 
   return (
     <main className="mx-auto w-full max-w-6xl px-3 pb-28 pt-6 sm:px-6 lg:px-9 lg:pt-10">
@@ -35,17 +27,7 @@ export function SettingsView() {
         </dl>
       </section>
       <BackupCard />
-      <div className="glass-card glass-card--frosted mt-4 flex max-w-lg justify-center rounded-[24px] p-5">
-        {projectPageUrl ? (
-          <a href={projectPageUrl} className={projectActionClass}>
-            {projectCardContent}
-          </a>
-        ) : (
-          <button type="button" className={projectActionClass} onClick={() => showToast('The project page isn’t available yet.')}>
-            {projectCardContent}
-          </button>
-        )}
-      </div>
+      <AboutProjectCard />
       <footer className="mt-5 max-w-lg text-center text-xs text-muted">
         Field and Follow · v{version}
       </footer>

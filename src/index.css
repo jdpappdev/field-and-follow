@@ -36,6 +36,8 @@
   --color-primary-hover: #28264A;
   --color-copper: #9B442E;
   --color-copper-hover: #833723;
+  --color-copper-marker: #E6AE91;
+  --color-copper-on-dark: #F3C3A9;
   --color-ink: #242239;
   --color-muted: #645E6C;
   --color-soft: #F7F1E9;
@@ -51,6 +53,7 @@
 :root {
   --accent-chart-start: #9173AE;
   --accent-canvas-end: #F5EDF5;
+  --accent-detail-glow: #AD726B;
 }
 
 [data-accent="forest"] {
@@ -66,6 +69,14 @@
 [data-accent="marigold"] {
   --accent-deep: #80530F;
   --accent-tint: #F3D88A;
+}
+
+:root[data-accent="marigold"] {
+  --color-copper: #704364;
+  --color-copper-hover: #5A3350;
+  --color-copper-marker: #E1B8D8;
+  --color-copper-on-dark: #F3D2E9;
+  --accent-detail-glow: #76566D;
 }
 
 :root[data-accent] {
@@ -170,7 +181,7 @@ img {
 .glass-card--indigo {
   border-color: #6d608b;
   background:
-    radial-gradient(ellipse 125% 107% at 100% 112%, #ad726b 0%, transparent 39%),
+    radial-gradient(ellipse 125% 107% at 100% 112%, var(--accent-detail-glow) 0%, transparent 39%),
     radial-gradient(ellipse 95% 60% at 100% 8%, #67558f 0%, transparent 71%),
     linear-gradient(151deg, #4b4376 0%, #38325e 42%, #2e274e 100%);
   box-shadow:
@@ -311,7 +322,7 @@ img {
 
 :root[data-accent] .glass-card--indigo {
   border-color: color-mix(in oklab, var(--color-primary) 70%, var(--accent-tint));
-  background: radial-gradient(ellipse 125% 107% at 100% 112%, #ad726b 0%, transparent 39%),
+  background: radial-gradient(ellipse 125% 107% at 100% 112%, var(--accent-detail-glow) 0%, transparent 39%),
     radial-gradient(ellipse 95% 60% at 100% 8%, color-mix(in oklab, var(--color-primary) 84%, var(--accent-tint)) 0%, transparent 71%),
     linear-gradient(151deg, var(--color-primary), color-mix(in oklab, var(--color-primary) 86%, var(--color-ink)) 45%, var(--accent-ink));
   box-shadow: inset 0 2px 3px color-mix(in oklab, var(--accent-tint) 45%, transparent),
@@ -396,12 +407,11 @@ img {
 }
 
 .accent-option-swatch {
-  width: 40px;
-  max-width: 100%;
-  height: 23px;
-  border: 1px solid #24223925;
-  border-radius: 999px;
-  background: linear-gradient(110deg, var(--accent-deep) 0 49%, var(--accent-tint) 51%);
+  width: 28px;
+  height: 28px;
+  border: 3px solid color-mix(in oklab, var(--accent-deep) 65%, var(--color-ink));
+  border-radius: 50%;
+  background-color: var(--accent-deep);
   forced-color-adjust: none;
 }
 

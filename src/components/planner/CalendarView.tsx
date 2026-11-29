@@ -74,7 +74,7 @@ export function CalendarView({ selectedDate, onSelectDate, onOpenContact }: Cale
                   className={`mx-px flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border text-sm font-medium tabular-nums focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper sm:mx-1 sm:min-h-12 ${selected ? 'glass-chip glass-chip--indigo text-white' : day === today ? 'border-primary/40 bg-primary/5 font-bold text-primary hover:bg-soft' : `border-transparent hover:bg-soft ${outsideMonth ? 'text-muted/85' : 'text-ink'}`}`}
                 >
                   {fromDateKey(day).getDate()}
-                  <span aria-hidden="true" className={`size-1.5 rounded-full ${count ? selected ? 'bg-[#E6AE91]' : 'bg-copper' : 'bg-transparent'}`} />
+                  <span aria-hidden="true" className={`size-1.5 rounded-full ${count ? selected ? 'bg-copper-marker' : 'bg-copper' : 'bg-transparent'}`} />
                 </button>
               );
             })}
