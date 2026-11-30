@@ -100,6 +100,16 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+html,
+.android-shell .android-page-scroll {
+  overscroll-behavior-x: none;
+}
+
+dialog:modal,
+[aria-modal="true"] {
+  touch-action: pan-y pinch-zoom;
+}
+
 .android-shell,
 .android-shell body,
 .android-shell #root {

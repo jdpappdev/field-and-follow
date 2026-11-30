@@ -262,7 +262,7 @@ export const ContactMapView: React.FC = () => {
   };
 
   return (
-    <section aria-label="Territory map">
+    <section aria-label="Territory map" data-page-swipe-ignore>
       <div className="mb-3 flex items-center gap-2 sm:mb-5">
         <div role="group" aria-label="Filter map by territory" className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-1 py-1 text-sm">
           <Filter className="size-4 shrink-0 text-muted" aria-hidden="true" />

@@ -1,8 +1,7 @@
 import { CalendarDays, ContactRound, House, MapPin, Settings } from 'lucide-react';
-import { useApp } from '../../context/AppContext';
 import type { ActiveTab } from '../../types';
 
-const tabs = [
+export const mainTabs = [
   { tab: 'home', label: 'Home', icon: House },
   { tab: 'records', label: 'Contacts', icon: ContactRound },
   { tab: 'calendar', label: 'Calendar', icon: CalendarDays },
@@ -10,15 +9,15 @@ const tabs = [
   { tab: 'settings', label: 'Settings', icon: Settings },
 ] as const;
 
-export function AppNavigation({ layout }: { layout: 'mobile' | 'tablet' | 'desktop' }) {
-  const { activeTab, setActiveTab, setSelectedPersonId } = useApp();
-  const mobile = layout === 'mobile';
-  const activeIndex = tabs.findIndex(({ tab }) => tab === activeTab);
+type AppNavigationProps = {
+  layout: 'mobile' | 'tablet' | 'desktop';
+  activeTab: ActiveTab;
+  onSelectTab: (tab: ActiveTab) => void;
+};
 
-  function selectTab(tab: ActiveTab) {
-    if (tab === 'records') setSelectedPersonId(null);
-    setActiveTab(tab);
-  }
+export function AppNavigation({ layout, activeTab, onSelectTab }: AppNavigationProps) {
+  const mobile = layout === 'mobile';
+  const activeIndex = mainTabs.findIndex(({ tab }) => tab === activeTab);
 
   const navClass = {
     mobile: 'mobile-nav fixed left-[max(0.75rem,var(--app-safe-left,0px))] right-[max(0.75rem,var(--app-safe-right,0px))] bottom-[max(0.65rem,var(--app-safe-bottom,env(safe-area-inset-bottom,0px)))] z-40 mx-auto isolate grid max-w-[460px] grid-cols-5 rounded-[23px] p-1.5 md:hidden',
@@ -40,12 +39,12 @@ export function AppNavigation({ layout }: { layout: 'mobile' | 'tablet' | 'deskt
           </span>
         </span>
       )}
-      {tabs.map(({ tab, icon: Icon, label }) => (
+      {mainTabs.map(({ tab, icon: Icon, label }) => (
         <button
           key={tab}
           type="button"
           aria-current={activeTab === tab ? 'page' : undefined}
-          onClick={() => selectTab(tab)}
+          onClick={() => onSelectTab(tab)}
           className={`flex min-h-11 min-w-0 items-center justify-center font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${buttonClass} ${mobile ? '' : activeTab === tab ? 'bg-primary text-white' : 'text-muted hover:bg-soft-strong hover:text-ink'}`}
         >
           <Icon className="mobile-nav__icon size-[18px] shrink-0" aria-hidden="true" />

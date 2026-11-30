@@ -17,6 +17,8 @@
 | **Territories** | Organize contacts by territory and view saved locations as a list or on a map. |
 | **Settings** | Choose an accent, download a JSON backup, or restore one on another device. |
 
+Swipe left or right across the main pages on a touchscreen, or select a page from navigation.
+
 ## Privacy and offline use
 
 Field and Follow stores records and preferences on your device. A production web build can reopen offline after its first successful load. The Android app includes the interface in the APK. Saved coordinates are available offline, while map tiles and external links need a connection. Backup files can contain personal information, so store them somewhere private.
