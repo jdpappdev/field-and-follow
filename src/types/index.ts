@@ -45,7 +45,12 @@ export interface PhotoAsset {
 }
 
 export type PersonInput = Omit<Person, 'id' | 'createdAt' | 'updatedAt'> & { id?: string; createdAt?: string; updatedAt?: string };
-export type VisitInput = Omit<Visit, 'id' | 'createdAt' | 'updatedAt'> & { id?: string; createdAt?: string; updatedAt?: string };
+export type VisitInput = Omit<Visit, 'id' | 'createdAt' | 'updatedAt' | 'durationMinutes'> & {
+  id?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  durationMinutes?: number | null; // Null clears an existing duration.
+};
 export type StandaloneHoursInput = Omit<StandaloneHoursEntry, 'id'> & { id?: string };
 export type TerritoryInput = Omit<Territory, 'id' | 'createdAt' | 'updatedAt'> & { id?: string; createdAt?: string; updatedAt?: string };
 

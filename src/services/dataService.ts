@@ -478,8 +478,8 @@ export const visitService = {
       throw new Error('Enter a valid follow-up date.');
     }
 
-    const durationMinutes = data.durationMinutes ?? existing?.durationMinutes;
-    if ((!existing || durationMinutes !== undefined) && !isVisitDuration(durationMinutes)) {
+    const durationMinutes = data.durationMinutes === null ? undefined : data.durationMinutes ?? existing?.durationMinutes;
+    if (durationMinutes !== undefined && !isVisitDuration(durationMinutes)) {
       throw new Error('Enter a visit duration greater than zero.');
     }
 

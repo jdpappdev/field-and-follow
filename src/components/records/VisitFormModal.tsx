@@ -21,7 +21,6 @@ export const VisitFormModal: React.FC<VisitFormModalProps> = ({
   onClose,
 }) => {
   const savedDuration = isVisitDuration(initialVisit?.durationMinutes) ? initialVisit.durationMinutes : undefined;
-  const allowUnrecordedTime = Boolean(initialVisit) && savedDuration === undefined;
   const [visitedDate, setVisitedDate] = useState('');
   const [remarks, setRemarks] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -61,10 +60,9 @@ export const VisitFormModal: React.FC<VisitFormModalProps> = ({
 
     const hours = fields.get('visitHours');
     const minutes = fields.get('visitMinutes');
-    const totalMinutes = Number(hours) * 60 + Number(minutes);
-    const durationMinutes = allowUnrecordedTime && hours === '' && minutes === '' ? undefined : totalMinutes;
-    if (durationMinutes !== undefined && !isVisitDuration(durationMinutes)) {
-      setError('Enter how long the visit lasted. It must be at least 1 minute.');
+    const durationMinutes = hours === '' && minutes === '' ? null : Number(hours) * 60 + Number(minutes);
+    if (durationMinutes !== null && !isVisitDuration(durationMinutes)) {
+      setError('Enter at least 1 minute or leave both time fields blank.');
       return;
     }
 
@@ -141,7 +139,7 @@ export const VisitFormModal: React.FC<VisitFormModalProps> = ({
             <legend className="px-1 text-sm font-semibold text-ink">
               <span className="inline-flex items-center gap-1.5">
                 <Clock3 className="size-4 text-copper" aria-hidden="true" />
-                Time spent
+                Time spent <span className="font-normal text-muted">(optional)</span>
               </span>
             </legend>
             <div className="grid grid-cols-2 gap-2">
@@ -173,7 +171,6 @@ export const VisitFormModal: React.FC<VisitFormModalProps> = ({
                 />
               </label>
             </div>
-            {allowUnrecordedTime && <p className="mt-2 text-xs text-muted">This visit has no time recorded yet.</p>}
           </fieldset>
 
           <div>
