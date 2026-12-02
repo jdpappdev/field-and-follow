@@ -304,18 +304,20 @@ export const TerritoriesView: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in duration-150"
+          aria-labelledby="add-territory-title"
+          className="app-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
-            className="w-full max-w-sm bg-surface rounded-[16px] border border-outline shadow-e3 overflow-hidden p-5"
+            className="app-dialog-panel max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-outline">
-              <h2 className="text-base font-bold text-ink">Add Territory</h2>
+              <h2 id="add-territory-title" className="text-lg font-bold text-ink">Add territory</h2>
               <button
                 type="button"
                 onClick={() => setIsAddModalOpen(false)}
-                className="min-h-[44px] min-w-[44px] p-2 text-muted hover:text-ink rounded-[12px] flex items-center justify-center"
+                className="app-dialog-close"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -324,7 +326,7 @@ export const TerritoriesView: React.FC = () => {
             <form onSubmit={handleCreateTerritory} className="mt-4 space-y-4">
               <div>
                 <label className="block text-sm font-semibold text-ink mb-1.5">
-                  Territory Name
+                  Territory name
                 </label>
                 <input
                   type="text"
@@ -346,7 +348,7 @@ export const TerritoriesView: React.FC = () => {
                   Cancel
                 </button>
                 <PrimaryButton type="submit">
-                  Create Territory
+                  Create territory
                 </PrimaryButton>
               </div>
             </form>
@@ -359,18 +361,20 @@ export const TerritoriesView: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in duration-150"
+          aria-labelledby="rename-territory-title"
+          className="app-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
-            className="w-full max-w-sm bg-surface rounded-[16px] border border-outline shadow-e3 overflow-hidden p-5"
+            className="app-dialog-panel max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto overscroll-contain p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-3 border-b border-outline">
-              <h2 className="text-base font-bold text-ink">Rename Territory</h2>
+              <h2 id="rename-territory-title" className="text-lg font-bold text-ink">Rename territory</h2>
               <button
                 type="button"
                 onClick={() => setEditingTerritory(null)}
-                className="min-h-[44px] min-w-[44px] p-2 text-muted hover:text-ink rounded-[12px] flex items-center justify-center"
+                className="app-dialog-close"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -379,7 +383,7 @@ export const TerritoriesView: React.FC = () => {
             <form onSubmit={handleRequestSaveEdit} className="mt-4 space-y-4">
               <div>
                 <label className="block text-sm font-semibold text-ink mb-1.5">
-                  Territory Name
+                  Territory name
                 </label>
                 <input
                   type="text"
@@ -412,15 +416,16 @@ export const TerritoriesView: React.FC = () => {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in duration-150"
+          aria-labelledby="territory-contacts-title"
+          className="app-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
-            className="w-full max-w-md bg-surface rounded-[16px] border border-outline shadow-e3 overflow-hidden flex flex-col max-h-[85vh]"
+            className="app-dialog-panel flex max-h-[calc(100dvh-2rem)] w-full max-w-md flex-col overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-5 py-4 border-b border-outline shrink-0">
               <div>
-                <h2 className="text-base font-bold text-ink flex items-center gap-2">
+                <h2 id="territory-contacts-title" className="flex items-center gap-2 text-lg font-bold text-ink">
                   <MapPin className="w-5 h-5 text-primary" />
                   {viewingTerritory.name}
                 </h2>
@@ -431,7 +436,8 @@ export const TerritoriesView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewingTerritory(null)}
-                className="min-h-[44px] min-w-[44px] p-2 text-muted hover:text-ink rounded-[12px] flex items-center justify-center"
+                className="app-dialog-close"
+                aria-label="Close"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -448,13 +454,14 @@ export const TerritoriesView: React.FC = () => {
                 </div>
               ) : (
                 viewingPeople.map((person) => (
-                  <div
+                  <button
                     key={person.id}
+                    type="button"
                     onClick={() => {
                       setViewingTerritory(null);
                       handleOpenPerson(person);
                     }}
-                    className="flex items-center justify-between p-3.5 rounded-[14px] border border-outline bg-surface hover:bg-soft cursor-pointer transition-colors shadow-xs"
+                    className="flex w-full cursor-pointer items-center justify-between rounded-[14px] border border-outline bg-surface p-3.5 text-left shadow-xs transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <Avatar photoRef={person.photoRef} name={person.name} size="sm" />
@@ -463,20 +470,11 @@ export const TerritoriesView: React.FC = () => {
                       </span>
                     </div>
                     <ChevronRight className="w-5 h-5 text-muted/60" />
-                  </div>
+                  </button>
                 ))
               )}
             </div>
 
-            <div className="p-3 border-t border-outline bg-surface flex justify-end shrink-0">
-              <button
-                type="button"
-                onClick={() => setViewingTerritory(null)}
-                className="min-h-[44px] px-5 py-2 text-sm font-semibold text-ink bg-surface border border-outline hover:bg-soft rounded-[12px] transition-colors"
-              >
-                Close
-              </button>
-            </div>
           </div>
         </div>
       )}
@@ -484,7 +482,7 @@ export const TerritoriesView: React.FC = () => {
       {/* Edit Territory Confirmation with Admin warning */}
       <ConfirmDialog
         isOpen={showEditConfirmDialog}
-        title="Rename Territory?"
+        title="Rename territory?"
         message="Territory changes affect organizational structure. Please contact your Admin before making structural changes.\n\nDo you want to proceed with renaming this territory?"
         confirmLabel="Rename"
         cancelLabel="Cancel"
@@ -495,7 +493,7 @@ export const TerritoriesView: React.FC = () => {
       {/* Delete Territory Confirmation with Admin warning */}
       <ConfirmDialog
         isOpen={territoryToDelete !== null}
-        title="Delete Territory?"
+        title="Delete territory?"
         message={`Territory changes affect organizational structure. Please contact your Admin before making structural changes.\n\nDeleting "${territoryToDelete?.name}" will unassign all contacts currently in it. Contacts will not be deleted.`}
         confirmLabel="Delete Territory"
         cancelLabel="Cancel"

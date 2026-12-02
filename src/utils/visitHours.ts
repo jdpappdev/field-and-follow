@@ -1,4 +1,4 @@
-import type { Visit } from '../types';
+import type { StandaloneHoursEntry, Visit } from '../types';
 import { addDays, dateKey, fromDateKey, isDateKey, startOfWeek } from './dates';
 
 export function isVisitDuration(value: unknown): value is number {
@@ -18,14 +18,25 @@ export function shiftVisitMonth(month: string, offset: number): string {
   return dateKey(date).slice(0, 7);
 }
 
-export function summarizeVisitHours(visits: readonly Visit[], month: string) {
+export function summarizeHours(
+  visits: readonly Visit[],
+  month: string,
+  standaloneHours: readonly StandaloneHoursEntry[] = [],
+) {
   const firstDay = fromDateKey(`${month}-01`);
   const nextMonthStart = fromDateKey(`${shiftVisitMonth(month, 1)}-01`);
   const monthEnd = dateKey(addDays(nextMonthStart, -1));
   const firstWeek = startOfWeek(firstDay);
   const minutesByWeek = new Map<string, number>();
-  let total = 0;
+  let visitMinutes = 0;
+  let standaloneMinutes = 0;
   let missing = 0;
+
+  function addToWeek(day: string, minutes: number) {
+    const weekKey = dateKey(startOfWeek(fromDateKey(day)));
+    minutesByWeek.set(weekKey, (minutesByWeek.get(weekKey) ?? 0) + minutes);
+  }
+
   for (const visit of visits) {
     const day = visit.visitedAt.split('T')[0];
     if (!day.startsWith(`${month}-`) || !isDateKey(day)) continue;
@@ -33,9 +44,14 @@ export function summarizeVisitHours(visits: readonly Visit[], month: string) {
       missing += 1;
       continue;
     }
-    const weekKey = dateKey(startOfWeek(fromDateKey(day)));
-    minutesByWeek.set(weekKey, (minutesByWeek.get(weekKey) ?? 0) + visit.durationMinutes);
-    total += visit.durationMinutes;
+    addToWeek(day, visit.durationMinutes);
+    visitMinutes += visit.durationMinutes;
+  }
+
+  for (const entry of standaloneHours) {
+    if (!entry.date.startsWith(`${month}-`) || !isDateKey(entry.date) || !isVisitDuration(entry.durationMinutes)) continue;
+    addToWeek(entry.date, entry.durationMinutes);
+    standaloneMinutes += entry.durationMinutes;
   }
 
   const weeks = [];
@@ -48,5 +64,5 @@ export function summarizeVisitHours(visits: readonly Visit[], month: string) {
       minutes: minutesByWeek.get(key) ?? 0,
     });
   }
-  return { total, missing, weeks };
+  return { total: visitMinutes + standaloneMinutes, visitMinutes, standaloneMinutes, missing, weeks };
 }

@@ -1,8 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
-import { Person, Visit, Territory, ActiveTab, PersonInput, VisitInput, TerritoryInput } from '../types';
+import type { Person, Visit, Territory, ActiveTab, PersonInput, VisitInput, TerritoryInput, StandaloneHoursEntry, StandaloneHoursInput } from '../types';
 import {
   personService,
   visitService,
+  standaloneHoursService,
   territoryService,
   photoService,
 } from '../services/dataService';
@@ -21,6 +22,7 @@ interface AppContextType {
   people: Person[];
   territories: Territory[];
   visits: Visit[];
+  standaloneHours: StandaloneHoursEntry[];
   isLoading: boolean;
   toasts: ToastInfo[];
   showToast: (message: string, type?: 'success' | 'error' | 'info') => void;
@@ -36,6 +38,8 @@ interface AppContextType {
   getLatestVisitForPerson: (personId: string) => Visit | null;
   saveVisit: (data: VisitInput) => Promise<Visit>;
   deleteVisit: (id: string) => Promise<void>;
+  saveStandaloneHours: (data: StandaloneHoursInput) => Promise<StandaloneHoursEntry>;
+  deleteStandaloneHours: (id: string) => Promise<void>;
 
   // Territory actions
   saveTerritory: (data: TerritoryInput) => Promise<Territory>;
@@ -53,6 +57,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [people, setPeople] = useState<Person[]>([]);
   const [territories, setTerritories] = useState<Territory[]>([]);
   const [visits, setVisits] = useState<Visit[]>([]);
+  const [standaloneHours, setStandaloneHours] = useState<StandaloneHoursEntry[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [toasts, setToasts] = useState<ToastInfo[]>([]);
 
@@ -70,14 +75,16 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const refreshData = useCallback(async () => {
     try {
-      const [allPeople, allTerritories, allVisits] = await Promise.all([
+      const [allPeople, allTerritories, allVisits, allStandaloneHours] = await Promise.all([
         personService.getAll(),
         territoryService.getAll(),
         visitService.getAll(),
+        standaloneHoursService.getAll(),
       ]);
       setPeople(allPeople);
       setTerritories(allTerritories);
       setVisits(allVisits);
+      setStandaloneHours(allStandaloneHours);
     } catch (err) {
       console.error('Failed to load local data from IndexedDB:', err);
       showToast('Error loading local data. Please refresh.', 'error');
@@ -124,6 +131,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     await refreshData();
   }, [refreshData]);
 
+  const saveStandaloneHours = useCallback(async (data: StandaloneHoursInput) => {
+    const saved = await standaloneHoursService.save(data);
+    await refreshData();
+    return saved;
+  }, [refreshData]);
+
+  const deleteStandaloneHours = useCallback(async (id: string) => {
+    await standaloneHoursService.delete(id);
+    await refreshData();
+  }, [refreshData]);
+
   const saveTerritory = useCallback(async (data: TerritoryInput) => {
     const saved = await territoryService.save(data);
     await refreshData();
@@ -158,6 +176,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         people,
         territories,
         visits,
+        standaloneHours,
         isLoading,
         toasts,
         showToast,
@@ -169,6 +188,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         getLatestVisitForPerson,
         saveVisit,
         deleteVisit,
+        saveStandaloneHours,
+        deleteStandaloneHours,
         saveTerritory,
         deleteTerritory,
         loadPhotoUrl,

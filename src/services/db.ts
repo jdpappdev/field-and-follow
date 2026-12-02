@@ -1,11 +1,12 @@
 const DB_NAME = 'MinistryAppDB';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 export const STORES = {
   PEOPLE: 'people',
   VISITS: 'visits',
   TERRITORIES: 'territories',
   PHOTOS: 'photos',
+  STANDALONE_HOURS: 'standaloneHours',
 } as const;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -28,21 +29,25 @@ export function getDatabase(): Promise<IDBDatabase> {
 
     const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-    request.onupgradeneeded = () => {
+    request.onupgradeneeded = ({ oldVersion }) => {
       const db = request.result;
-      const people = db.createObjectStore(STORES.PEOPLE, { keyPath: 'id' });
-      people.createIndex('territoryId', 'territoryId');
-      people.createIndex('name', 'name');
+      if (oldVersion === 0) {
+        const people = db.createObjectStore(STORES.PEOPLE, { keyPath: 'id' });
+        people.createIndex('territoryId', 'territoryId');
+        people.createIndex('name', 'name');
 
-      const visits = db.createObjectStore(STORES.VISITS, { keyPath: 'id' });
-      visits.createIndex('personId', 'personId');
-      visits.createIndex('visitedAt', 'visitedAt');
+        const visits = db.createObjectStore(STORES.VISITS, { keyPath: 'id' });
+        visits.createIndex('personId', 'personId');
+        visits.createIndex('visitedAt', 'visitedAt');
 
-      const territories = db.createObjectStore(STORES.TERRITORIES, { keyPath: 'id' });
-      territories.createIndex('name', 'name');
+        const territories = db.createObjectStore(STORES.TERRITORIES, { keyPath: 'id' });
+        territories.createIndex('name', 'name');
 
-      db.createObjectStore(STORES.PHOTOS, { keyPath: 'id' });
-
+        db.createObjectStore(STORES.PHOTOS, { keyPath: 'id' });
+      }
+      if (oldVersion < 2) {
+        db.createObjectStore(STORES.STANDALONE_HOURS, { keyPath: 'id' });
+      }
     };
 
     request.onsuccess = () => {
@@ -148,15 +153,13 @@ export async function getByIndex<T>(storeName: string, indexName: string, value:
 
 export async function clearAllStores(): Promise<void> {
   return withDbRetry((db) => {
-    const tx = db.transaction([STORES.PEOPLE, STORES.VISITS, STORES.TERRITORIES, STORES.PHOTOS], 'readwrite');
-    tx.objectStore(STORES.PEOPLE).clear();
-    tx.objectStore(STORES.VISITS).clear();
-    tx.objectStore(STORES.TERRITORIES).clear();
-    tx.objectStore(STORES.PHOTOS).clear();
+    const stores = Object.values(STORES);
+    const tx = db.transaction(stores, 'readwrite');
+    for (const store of stores) tx.objectStore(store).clear();
 
     return new Promise((resolve, reject) => {
       tx.oncomplete = () => resolve();
-      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error ?? new Error('Could not clear the records.'));
     });
   });
 }

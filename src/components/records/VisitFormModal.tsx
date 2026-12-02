@@ -94,20 +94,20 @@ export const VisitFormModal: React.FC<VisitFormModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="visit-form-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in duration-150"
+      className="app-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       <div
-        className="w-full max-w-md bg-surface rounded-[16px] border border-outline shadow-e3 max-h-[calc(100dvh-2rem)] overflow-y-auto p-5"
+        className="app-dialog-panel max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain p-5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between pb-3 border-b border-outline">
-          <h2 id="visit-form-title" className="text-base font-bold text-ink">
-            {initialVisit ? 'Edit Visit' : 'Add New Visit'}
+          <h2 id="visit-form-title" className="text-lg font-bold text-ink">
+            {initialVisit ? 'Edit visit' : 'Add visit'}
           </h2>
           <button
             type="button"
             onClick={handleClose}
-            className="min-h-[44px] min-w-[44px] p-2 text-muted hover:text-ink rounded-[12px] flex items-center justify-center"
+            className="app-dialog-close"
             aria-label="Close"
           >
             <X className="w-5 h-5" />
@@ -124,7 +124,7 @@ export const VisitFormModal: React.FC<VisitFormModalProps> = ({
           <div>
             <label htmlFor="visit-date" className="block text-sm font-semibold text-ink mb-1.5 flex items-center gap-1.5">
               <Calendar className="w-4 h-4 text-primary" />
-              Visit Date
+              Visit date
             </label>
             <input
               id="visit-date"
@@ -194,7 +194,7 @@ export const VisitFormModal: React.FC<VisitFormModalProps> = ({
           <div>
             <label htmlFor="visit-remarks" className="block text-sm font-semibold text-ink mb-1.5 flex items-center gap-1.5">
               <FileText className="w-4 h-4 text-primary" />
-              Remarks & Notes
+              Remarks and notes
             </label>
             <textarea
               id="visit-remarks"
@@ -219,7 +219,7 @@ export const VisitFormModal: React.FC<VisitFormModalProps> = ({
               type="submit"
               disabled={isSaving}
             >
-              {isSaving ? 'Saving...' : initialVisit ? 'Update Visit' : 'Save Visit'}
+              {isSaving ? 'Saving…' : initialVisit ? 'Save changes' : 'Save visit'}
             </PrimaryButton>
           </div>
         </form>

@@ -4,7 +4,7 @@ import { addDays, dateKey, formatDate, fromDateKey, fullDate, startOfWeek } from
 import { Avatar } from '../common/Avatar';
 import { HomeGreeting } from './HomeGreeting';
 import { usePlanner } from './usePlanner';
-import { VisitHoursCard } from './VisitHoursCard';
+import { FieldHoursCard } from './FieldHoursCard';
 
 type HomeViewProps = {
   onOpenCalendar: (day: string) => void;
@@ -74,7 +74,7 @@ export function HomeView({ onOpenCalendar, onOpenContact }: HomeViewProps) {
           </div>
         </section>
 
-        <VisitHoursCard visits={visits} />
+        <FieldHoursCard />
 
         <section className="glass-card glass-card--frosted min-w-0 rounded-[26px]" aria-labelledby="recent-visits">
           <div className="flex items-center justify-between gap-2 border-b border-outline px-4 py-3 sm:px-5">

@@ -17,6 +17,7 @@ function describeBackup(data: BackupData) {
   return listFormat.format([
     `${data.people.length} ${data.people.length === 1 ? 'contact' : 'contacts'}`,
     `${data.visits.length} ${data.visits.length === 1 ? 'visit' : 'visits'}`,
+    `${data.standaloneHours.length} standalone hours ${data.standaloneHours.length === 1 ? 'entry' : 'entries'}`,
     `${data.territories.length} ${data.territories.length === 1 ? 'territory' : 'territories'}`,
     `${data.photos.length} ${data.photos.length === 1 ? 'photo' : 'photos'}`,
   ]);
@@ -93,8 +94,8 @@ export function BackupCard() {
         <Archive className="size-5 shrink-0 text-primary" aria-hidden="true" />
         Backup and restore
       </h2>
-      <p className="mt-2 text-sm text-muted">Download a copy of your contacts, visits, territories, and photos. Keep the file private so you can restore it later or move it to another device.</p>
-      <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-2">
+      <p className="mt-2 text-sm text-muted">Download a copy of your contacts, visits, standalone hours, territories, and photos. Keep the file private so you can restore it later or move it to another device.</p>
+      <div className="mt-4 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">
         <button type="button" className={backupButton} disabled={Boolean(busy)} onClick={download}>
           <Download className="size-4" aria-hidden="true" /> Download backup
         </button>
@@ -122,7 +123,7 @@ export function BackupCard() {
         <ConfirmDialog
           isOpen
           title="Replace data with this backup?"
-          message={`The backup contains ${describeBackup(pending)}. Restoring will replace the records on this device. To keep a copy of your current records, cancel and download a backup first.`}
+          message={`The backup contains ${describeBackup(pending)}. Restoring will replace the records on this device, including standalone hours. To keep a copy of your current records, cancel and download a backup first.`}
           confirmLabel="Replace and restore"
           isDestructive
           onConfirm={() => restore(pending)}

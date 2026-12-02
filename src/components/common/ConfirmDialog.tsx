@@ -60,7 +60,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         event.preventDefault();
         onCancel();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-outline bg-surface p-5 shadow-e2 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-ink/40"
+      className="app-dialog-panel top-[var(--app-safe-top,0px)] bottom-[var(--app-safe-bottom,0px)] m-auto max-h-[calc(100dvh-var(--app-safe-top,0px)-var(--app-safe-bottom,0px)-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto overscroll-contain p-5"
     >
       <div className="flex items-start gap-3.5 mb-3.5">
         <div
@@ -117,7 +117,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           onClick={onConfirm}
           className={`min-h-11 rounded-[14px] px-5 py-2 text-sm font-semibold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40 ${
             isDestructive
-              ? 'bg-red-600 hover:bg-red-700'
+              ? 'bg-red-700 hover:bg-red-800'
               : 'bg-primary hover:bg-primary-hover'
           }`}
         >

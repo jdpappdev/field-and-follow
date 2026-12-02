@@ -9,14 +9,12 @@ import { PrimaryButton } from '../common/PrimaryButton';
 import { RecordFormModal } from './RecordFormModal';
 import { VisitFormModal } from './VisitFormModal';
 import { VisitHoursMonthPicker } from '../planner/VisitHoursMonthPicker';
-import { formatVisitDuration, isVisitDuration, summarizeVisitHours } from '../../utils/visitHours';
+import { formatVisitDuration, isVisitDuration, summarizeHours } from '../../utils/visitHours';
 import {
   ArrowLeft,
   Edit2,
   Trash2,
   MapPin,
-  ExternalLink,
-  Navigation,
   MessageCircle,
   Plus,
   Calendar,
@@ -35,7 +33,6 @@ export const RecordDetail: React.FC<RecordDetailProps> = ({ person, onBack }) =>
     territories,
     getVisitsForPerson,
     deletePerson,
-    savePerson,
     saveVisit,
     deleteVisit,
     showToast,
@@ -58,13 +55,8 @@ export const RecordDetail: React.FC<RecordDetailProps> = ({ person, onBack }) =>
   const [editingVisit, setEditingVisit] = useState<Visit | null>(null);
   const [visitToDelete, setVisitToDelete] = useState<Visit | null>(null);
 
-  // Location updating
-  const [isLocating, setIsLocating] = useState(false);
-  const [pendingCoords, setPendingCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [showReplaceLocationDialog, setShowReplaceLocationDialog] = useState(false);
-
   const visits = getVisitsForPerson(person.id);
-  const { total: contactHours } = summarizeVisitHours(visits, hoursMonth);
+  const { total: contactHours } = summarizeHours(visits, hoursMonth);
   const territory = territories.find((t) => t.id === person.territoryId);
 
   // Delete contact confirmation
@@ -80,69 +72,6 @@ export const RecordDetail: React.FC<RecordDetailProps> = ({ person, onBack }) =>
     } finally {
       setIsDeleting(false);
       setShowDeleteContactDialog(false);
-    }
-  };
-
-  // Location update in detail view
-  const handleUpdateLocation = () => {
-    if (!navigator.geolocation) {
-      showToast('Geolocation is not supported on this device', 'error');
-      return;
-    }
-
-    setIsLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        setIsLocating(false);
-        const newLat = parseFloat(pos.coords.latitude.toFixed(6));
-        const newLng = parseFloat(pos.coords.longitude.toFixed(6));
-
-        if (person.latitude !== null && person.longitude !== null) {
-          if (person.latitude !== newLat || person.longitude !== newLng) {
-            setPendingCoords({ lat: newLat, lng: newLng });
-            setShowReplaceLocationDialog(true);
-            return;
-          }
-        }
-
-        try {
-          await savePerson({
-            ...person,
-            latitude: newLat,
-            longitude: newLng,
-          });
-          showToast('Location updated', 'success');
-        } catch {
-          showToast('Failed to update location', 'error');
-        }
-      },
-      (err) => {
-        setIsLocating(false);
-        showToast(
-          err.code === err.PERMISSION_DENIED
-            ? 'Location permission denied'
-            : 'Unable to get GPS location',
-          'error'
-        );
-      },
-      { enableHighAccuracy: true, timeout: 15000 }
-    );
-  };
-
-  const handleConfirmReplaceLocation = async () => {
-    if (!pendingCoords) return;
-    try {
-      await savePerson({
-        ...person,
-        latitude: pendingCoords.lat,
-        longitude: pendingCoords.lng,
-      });
-      showToast('Location updated', 'success');
-    } catch {
-      showToast('Failed to update location', 'error');
-    } finally {
-      setPendingCoords(null);
-      setShowReplaceLocationDialog(false);
     }
   };
 
@@ -252,7 +181,7 @@ export const RecordDetail: React.FC<RecordDetailProps> = ({ person, onBack }) =>
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          {/* Left Column on Desktop: Profile, Actions, Location */}
+          {/* Left Column on Desktop: Profile and Actions */}
           <div className="lg:col-span-5 xl:col-span-5 space-y-4 lg:sticky lg:top-[74px]">
             {/* 1. Profile: avatar (72px) overlaps the top edge of the profile card */}
             <div className="relative glass-card rounded-[22px] p-5 pt-11">
@@ -335,9 +264,9 @@ export const RecordDetail: React.FC<RecordDetailProps> = ({ person, onBack }) =>
               ) : (
                 <button
                   type="button"
-                  onClick={handleUpdateLocation}
-                  disabled={isLocating}
-                  className="h-[52px] min-h-[44px] px-1.5 sm:px-3 bg-canvas/60 hover:bg-canvas border border-outline rounded-[14px] flex items-center justify-center gap-1.5 sm:gap-2 text-muted font-semibold text-xs sm:text-sm md:text-base transition-colors disabled:opacity-50"
+                  onClick={() => setIsEditingContact(true)}
+                  aria-haspopup="dialog"
+                  className="h-[52px] min-h-[44px] px-1.5 sm:px-3 bg-canvas/60 hover:bg-canvas border border-outline rounded-[14px] flex items-center justify-center gap-1.5 sm:gap-2 text-muted font-semibold text-xs sm:text-sm md:text-base transition-colors"
                 >
                   <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-muted/60 shrink-0" />
                   <span className="truncate">Maps</span>
@@ -345,86 +274,18 @@ export const RecordDetail: React.FC<RecordDetailProps> = ({ person, onBack }) =>
               )}
             </div>
 
-            {/* 4. Location Section */}
-            <div className="glass-card rounded-[22px] p-5 space-y-3">
-              <h2 className="text-base font-bold text-ink flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-primary" />
-                Location
-              </h2>
-
-              {person.latitude !== null && person.longitude !== null ? (
-                <div className="space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-surface rounded-[14px] border border-outline">
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="text-base font-bold text-ink">Saved location</div>
-                      <p className="text-xs text-muted font-mono">
-                        {person.latitude.toFixed(6)}, {person.longitude.toFixed(6)}
-                      </p>
-                    </div>
-                    <a
-                      href={getMapsUrl(person.latitude, person.longitude)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[44px] px-4 py-2 text-sm font-semibold text-primary bg-surface hover:bg-soft border border-outline rounded-[14px] flex items-center justify-center gap-1.5 transition-colors shrink-0 shadow-xs"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      <span>Open in Maps</span>
-                    </a>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleUpdateLocation}
-                    disabled={isLocating}
-                    className="w-full h-[52px] min-h-[52px] px-5 text-base font-semibold text-ink bg-surface hover:bg-soft border border-outline rounded-[16px] flex items-center justify-center gap-2 transition-colors disabled:opacity-50 shadow-xs"
-                  >
-                    <Navigation className={`w-4 h-4 ${isLocating ? 'animate-spin text-primary' : 'text-primary'}`} />
-                    <span>{isLocating ? 'Determining GPS...' : 'Update Location'}</span>
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="p-4 bg-surface rounded-[14px] border border-outline">
-                    <div className="text-base font-bold text-ink">No location saved</div>
-                    <p className="text-sm text-muted mt-0.5">Capture GPS coordinates for field navigation.</p>
-                  </div>
-
-                  <PrimaryButton
-                    onClick={handleUpdateLocation}
-                    disabled={isLocating}
-                    className="w-full"
-                    icon={<Navigation className={`w-4 h-4 ${isLocating ? 'animate-spin' : ''}`} />}
-                  >
-                    {isLocating ? 'Determining GPS...' : 'Get Current Location'}
-                  </PrimaryButton>
-                </div>
-              )}
-            </div>
           </div>
 
           {/* Right Column on Desktop: Visit History */}
           <div className="lg:col-span-7 xl:col-span-7 space-y-4">
             {/* 3. Visit History Section */}
             <div className="glass-card rounded-[22px] p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <h2 className="text-base font-bold text-ink flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-primary" />
-                    Visit history
-                  </h2>
-                  <span className="text-sm font-mono font-medium text-muted">
-                    ({visits.length})
-                  </span>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsAddingVisit(true)}
-                  className="min-h-[44px] px-3.5 py-2 text-sm font-semibold text-primary hover:bg-primary/10 rounded-[12px] flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Plus className="w-4 h-4 stroke-[2.5]" />
-                  <span>Add visit</span>
-                </button>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold text-ink flex items-center gap-2">
+                  <Clock className="size-5 text-primary" aria-hidden="true" />
+                  Visit history
+                </h2>
+                <span className="text-sm font-medium tabular-nums text-muted">({visits.length})</span>
               </div>
 
               <div className="rounded-2xl border border-outline/70 bg-surface/50 p-3">
@@ -619,20 +480,6 @@ export const RecordDetail: React.FC<RecordDetailProps> = ({ person, onBack }) =>
           }
         }}
         onCancel={() => setVisitToDelete(null)}
-      />
-
-      {/* Replace Location Confirmation */}
-      <ConfirmDialog
-        isOpen={showReplaceLocationDialog}
-        title="Replace Existing Location?"
-        message={`This contact already has a saved location (${person.latitude}, ${person.longitude}).\n\nDo you want to update it with the new coordinates (${pendingCoords?.lat}, ${pendingCoords?.lng})?`}
-        confirmLabel="Update Location"
-        cancelLabel="Keep Existing"
-        onConfirm={handleConfirmReplaceLocation}
-        onCancel={() => {
-          setPendingCoords(null);
-          setShowReplaceLocationDialog(false);
-        }}
       />
 
       {/* Full Size Profile Photo Viewer Modal */}

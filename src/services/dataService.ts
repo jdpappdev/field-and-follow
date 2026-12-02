@@ -4,6 +4,8 @@ import { compressImage } from './imageCompression';
 import {
   Person,
   Visit,
+  StandaloneHoursEntry,
+  StandaloneHoursInput,
   Territory,
   PhotoAsset,
   BackupData,
@@ -125,8 +127,8 @@ export function validateBackupData(data: unknown): BackupData {
 
   const raw = data as Record<string, unknown>;
 
-  if (raw.version !== 1) {
-    throw new Error(`Unsupported backup version: ${String(raw.version)}. Expected version 1.`);
+  if (raw.version !== 1 && raw.version !== 2) {
+    throw new Error(`Unsupported backup version: ${String(raw.version)}. Expected version 1 or 2.`);
   }
   if (raw.mode !== undefined && raw.mode !== 'personal' && raw.mode !== 'demo') {
     throw new Error('Invalid backup mode.');
@@ -142,6 +144,10 @@ export function validateBackupData(data: unknown): BackupData {
 
   if (!Array.isArray(raw.visits)) {
     throw new Error('Invalid backup format: "visits" must be an array.');
+  }
+
+  if (raw.version === 2 && !Array.isArray(raw.standaloneHours)) {
+    throw new Error('Invalid backup format: "standaloneHours" must be an array.');
   }
 
   if ((raw.mode !== undefined || raw.territories !== undefined) && !Array.isArray(raw.territories)) {
@@ -270,7 +276,27 @@ export function validateBackupData(data: unknown): BackupData {
     });
   }
 
-  for (const records of [validatedPeople, validatedVisits, validatedTerritories, validatedPhotos]) {
+  const standaloneHours: StandaloneHoursEntry[] = [];
+  if (raw.version === 2 && Array.isArray(raw.standaloneHours)) {
+    for (const [index, entry] of raw.standaloneHours.entries()) {
+      if (
+        !entry || typeof entry !== 'object' ||
+        typeof entry.id !== 'string' || !entry.id.trim() ||
+        !isDateKey(entry.date) || !isVisitDuration(entry.durationMinutes) ||
+        typeof entry.note !== 'string'
+      ) {
+        throw new Error(`Invalid standalone hours entry at position ${index + 1}.`);
+      }
+      standaloneHours.push({
+        id: entry.id.trim(),
+        date: entry.date,
+        durationMinutes: entry.durationMinutes,
+        note: entry.note.trim(),
+      });
+    }
+  }
+
+  for (const records of [validatedPeople, validatedVisits, validatedTerritories, validatedPhotos, standaloneHours]) {
     if (new Set(records.map(({ id }) => id)).size !== records.length) {
       throw new Error('This backup contains duplicate record IDs.');
     }
@@ -281,11 +307,12 @@ export function validateBackupData(data: unknown): BackupData {
   }
 
   return {
-    version: 1,
+    version: 2,
     exportedAt,
     mode: raw.mode,
     people: validatedPeople,
     visits: validatedVisits,
+    standaloneHours,
     territories: validatedTerritories,
     photos: validatedPhotos,
   };
@@ -476,6 +503,29 @@ export const visitService = {
   },
 };
 
+export const standaloneHoursService = {
+  async getAll(): Promise<StandaloneHoursEntry[]> {
+    return getAllFromStore(STORES.STANDALONE_HOURS);
+  },
+
+  async save(input: StandaloneHoursInput): Promise<StandaloneHoursEntry> {
+    if (!isDateKey(input.date)) throw new Error('Enter a valid date.');
+    if (!isVisitDuration(input.durationMinutes)) throw new Error('Enter a duration greater than zero.');
+    const entry = {
+      id: input.id ?? generateId(),
+      date: input.date,
+      durationMinutes: input.durationMinutes,
+      note: input.note.trim(),
+    };
+    await putInStore(STORES.STANDALONE_HOURS, entry);
+    return entry;
+  },
+
+  async delete(id: string): Promise<void> {
+    await deleteFromStore(STORES.STANDALONE_HOURS, id);
+  },
+};
+
 // Territory Service
 export const territoryService = {
   async getAll(): Promise<Territory[]> {
@@ -548,21 +598,24 @@ export const backupService = {
 
   async exportData(): Promise<BackupData> {
     const db = await getDatabase();
-    const { people, visits, territories, rawPhotos } = await new Promise<{
+    const { people, visits, standaloneHours, territories, rawPhotos } = await new Promise<{
       people: Person[];
       visits: Visit[];
+      standaloneHours: StandaloneHoursEntry[];
       territories: Territory[];
       rawPhotos: PhotoAsset[];
     }>((resolve, reject) => {
       const tx = db.transaction(Object.values(STORES), 'readonly');
       const people = tx.objectStore(STORES.PEOPLE).getAll();
       const visits = tx.objectStore(STORES.VISITS).getAll();
+      const standaloneHours = tx.objectStore(STORES.STANDALONE_HOURS).getAll();
       const territories = tx.objectStore(STORES.TERRITORIES).getAll();
       const photos = tx.objectStore(STORES.PHOTOS).getAll();
       tx.onabort = () => reject(tx.error ?? new Error('Could not read the records for backup.'));
       tx.oncomplete = () => resolve({
         people: people.result,
         visits: visits.result,
+        standaloneHours: standaloneHours.result,
         territories: territories.result,
         rawPhotos: photos.result,
       });
@@ -575,11 +628,12 @@ export const backupService = {
         : photo.dataUrl,
     })));
     const backup: BackupData = {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       mode: 'personal',
       people,
       visits,
+      standaloneHours,
       territories,
       photos,
     };

@@ -22,6 +22,13 @@ export interface Visit {
   updatedAt: string;
 }
 
+export interface StandaloneHoursEntry {
+  id: string;
+  date: string;
+  durationMinutes: number;
+  note: string;
+}
+
 export interface Territory {
   id: string;
   name: string;
@@ -39,14 +46,16 @@ export interface PhotoAsset {
 
 export type PersonInput = Omit<Person, 'id' | 'createdAt' | 'updatedAt'> & { id?: string; createdAt?: string; updatedAt?: string };
 export type VisitInput = Omit<Visit, 'id' | 'createdAt' | 'updatedAt'> & { id?: string; createdAt?: string; updatedAt?: string };
+export type StandaloneHoursInput = Omit<StandaloneHoursEntry, 'id'> & { id?: string };
 export type TerritoryInput = Omit<Territory, 'id' | 'createdAt' | 'updatedAt'> & { id?: string; createdAt?: string; updatedAt?: string };
 
 export interface BackupData {
-  version: 1;
+  version: 2;
   exportedAt: string;
   mode?: 'personal' | 'demo';
   people: Person[];
   visits: Visit[];
+  standaloneHours: StandaloneHoursEntry[];
   territories: Territory[];
   photos: PhotoAsset[];
 }

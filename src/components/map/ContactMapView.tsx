@@ -13,6 +13,7 @@ import {
   ChevronRight,
   User,
   Menu,
+  X,
 } from 'lucide-react';
 
 const territoryFilterClass = 'min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-[14px] border border-outline bg-surface px-3.5 py-2 text-sm font-semibold text-ink shadow-xs transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-white aria-pressed:focus-visible:outline-white';
@@ -182,37 +183,16 @@ export const ContactMapView: React.FC = () => {
       const latLng = L.latLng(person.latitude, person.longitude);
       bounds.extend(latLng);
 
-      // Custom marker icon with primary pin
+      // Match the pin shape used throughout the app.
       const icon = L.divIcon({
         className: 'custom-map-pin',
-        html: `
-          <div style="
-            background: var(--color-copper);
-            color: white;
-            width: 32px;
-            height: 32px;
-            border-radius: 50% 50% 50% 0;
-            transform: rotate(-45deg);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border: 2px solid white;
-            cursor: pointer;
-            box-shadow: 0 2px 6px rgba(36, 34, 57, 0.2);
-          ">
-            <div style="
-              transform: rotate(45deg);
-              font-size: 11px;
-              font-weight: bold;
-            ">📍</div>
-          </div>
-        `,
+        html: '<span class="map-pin-shape" aria-hidden="true"></span>',
         iconSize: [32, 32],
-        iconAnchor: [16, 32],
+        iconAnchor: [16, 38],
         popupAnchor: [0, -32],
       });
 
-      const marker = L.marker([person.latitude, person.longitude], { icon });
+      const marker = L.marker([person.latitude, person.longitude], { icon, title: person.name });
 
       marker.on('click', () => {
         setSelectedContact(person);
@@ -348,7 +328,7 @@ export const ContactMapView: React.FC = () => {
 
             {/* Offline Coordinates List Overlay */}
             {showCoordinateList && (
-              <div className="absolute inset-0 z-30 bg-white/95 backdrop-blur-xs p-4 overflow-y-auto">
+              <div className="absolute inset-0 z-30 overflow-y-auto bg-surface/95 p-4 backdrop-blur-xs">
                 <div className="max-w-xl mx-auto space-y-3">
                   <div className="flex items-center justify-between pb-3 border-b border-outline">
                     <div>
@@ -427,15 +407,15 @@ export const ContactMapView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSelectedContact(null)}
-                    className="min-h-[44px] min-w-[44px] flex items-center justify-center text-muted hover:text-ink rounded-[12px] cursor-pointer"
+                    className="app-dialog-close"
                     aria-label="Close selection"
                   >
-                    ✕
+                    <X className="size-5" aria-hidden="true" />
                   </button>
                 </div>
 
-                <div className="mt-3 pt-3 border-t border-outline flex items-center justify-between">
-                  <span className="font-mono text-sm text-muted">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-outline pt-3">
+                  <span className="text-xs text-muted tabular-nums">
                     {selectedContact.latitude?.toFixed(5)}, {selectedContact.longitude?.toFixed(5)}
                   </span>
 
@@ -447,14 +427,14 @@ export const ContactMapView: React.FC = () => {
                       className="min-h-[44px] px-3.5 py-2 text-sm font-semibold text-ink bg-surface hover:bg-soft border border-outline rounded-[12px] flex items-center gap-1.5 transition-colors shadow-xs"
                     >
                       <ExternalLink className="w-4 h-4 text-primary" />
-                      External
+                      Maps
                     </a>
                     <button
                       type="button"
                       onClick={() => handleOpenPersonDetail(selectedContact.id)}
                       className="min-h-[44px] px-4 py-2 text-sm font-semibold text-white bg-primary hover:bg-primary-hover rounded-[12px] flex items-center gap-1 transition-colors shadow-sm cursor-pointer"
                     >
-                      <span>Open</span>
+                      <span>Contact</span>
                       <ChevronRight className="w-4 h-4" />
                     </button>
                   </div>

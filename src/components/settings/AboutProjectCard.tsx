@@ -26,7 +26,7 @@ export function AboutProjectCard() {
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className="top-[var(--app-safe-top,0px)] bottom-[var(--app-safe-bottom,0px)] m-auto max-h-[calc(100dvh-var(--app-safe-top,0px)-var(--app-safe-bottom,0px)-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto overscroll-contain rounded-[20px] border border-outline bg-surface p-5 shadow-e2 backdrop:overflow-hidden backdrop:overscroll-contain backdrop:bg-ink/40"
+        className="app-dialog-panel top-[var(--app-safe-top,0px)] bottom-[var(--app-safe-bottom,0px)] m-auto max-h-[calc(100dvh-var(--app-safe-top,0px)-var(--app-safe-bottom,0px)-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto overscroll-contain p-5"
       >
         <header className="flex items-center gap-3">
           <img src="/icon-192.png" alt="" className="size-10 shrink-0 rounded-[12px]" />
@@ -35,7 +35,7 @@ export function AboutProjectCard() {
             <button
               type="submit"
               aria-label="Close"
-              className="grid size-11 cursor-pointer place-items-center rounded-xl border border-outline text-primary hover:bg-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="app-dialog-close"
             >
               <X className="size-5" aria-hidden="true" />
             </button>

@@ -8,6 +8,26 @@
   background: var(--color-soft-strong);
 }
 
+.map-pin-shape {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 2px solid var(--color-surface);
+  border-radius: 50% 50% 50% 0;
+  background: var(--color-copper);
+  box-shadow: 0 2px 6px rgba(36, 34, 57, 0.2);
+  transform: rotate(-45deg);
+}
+
+.map-pin-shape::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+}
+
 .leaflet-control-zoom {
   border: 1px solid var(--color-outline) !important;
   border-radius: 0.75rem !important;

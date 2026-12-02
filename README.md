@@ -11,11 +11,11 @@
 
 | Area | Features |
 | --- | --- |
-| **Home** | Personalize your greeting, see what’s coming up this week, and review recent visits and monthly visit hours. |
+| **Home** | Personalize your greeting, see what’s coming up this week, review recent visits, and log standalone time in Field Hours. Weekly and monthly totals combine visit time and standalone time. |
 | **Contacts** | Keep contact details, optional photos and locations, and an individual visit history. |
 | **Calendar** | See scheduled follow-ups and open the related contact. |
 | **Territories** | Organize contacts by territory and view saved locations as a list or on a map. |
-| **Settings** | Choose an accent, download a JSON backup, or restore one on another device. |
+| **Settings** | Choose an accent, download a JSON backup that includes standalone hours, or restore a backup on another device. |
 
 Swipe left or right across the main pages on a touchscreen, or select a page from navigation.
 

@@ -242,28 +242,29 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-ink/40 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto"
+        aria-labelledby="contact-form-title"
+        className="app-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4"
       >
         <div
-          className="w-full max-w-lg max-h-[92vh] flex flex-col bg-surface rounded-[16px] border border-outline shadow-e3 overflow-hidden my-auto"
+          className="app-dialog-panel my-auto flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="flex items-center justify-between px-5 py-4 border-b border-outline shrink-0">
-            <h2 className="text-base font-bold text-ink">
-              {initialPerson ? 'Edit Contact' : 'Add Contact'}
+            <h2 id="contact-form-title" className="text-lg font-bold text-ink">
+              {initialPerson ? 'Edit contact' : 'Add contact'}
             </h2>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[44px] min-w-[44px] p-2 text-muted hover:text-ink rounded-[12px] flex items-center justify-center"
+              className="app-dialog-close"
               aria-label="Close"
             >
               <X className="w-5 h-5" />
             </button>
           </div>
 
-          <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1">
+          <form onSubmit={handleSubmit} className="flex-1 space-y-4 overflow-y-auto overscroll-contain p-5">
             {formError && (
               <div className="flex items-start gap-2 p-3 text-sm text-red-600 bg-surface rounded-[14px] border border-red-200">
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -380,7 +381,7 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-ink flex items-center gap-1.5">
                   <MapPin className="w-4 h-4 text-primary" />
-                  Field Location
+                    Field location
                 </span>
                 {latitude !== null && longitude !== null && (
                   <button
@@ -388,7 +389,7 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
                     onClick={() => setShowClearLocationDialog(true)}
                     className="min-h-[44px] px-2 text-sm text-red-600 hover:text-red-700 font-medium"
                   >
-                    Clear Location
+                    Clear location
                   </button>
                 )}
               </div>
@@ -449,7 +450,7 @@ export const RecordFormModal: React.FC<RecordFormModalProps> = ({
                 type="submit"
                 disabled={isSaving}
               >
-                {isSaving ? 'Saving...' : initialPerson ? 'Save Changes' : 'Add Contact'}
+                {isSaving ? 'Saving…' : initialPerson ? 'Save changes' : 'Add contact'}
               </PrimaryButton>
             </div>
           </form>

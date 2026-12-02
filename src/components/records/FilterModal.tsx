@@ -55,25 +55,25 @@ export const FilterModal: React.FC<FilterModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 backdrop-blur-xs p-4 animate-in fade-in duration-150"
+      className="app-dialog-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="filter-modal-title"
     >
       <div
-        className="w-full max-w-[400px] bg-surface rounded-[16px] border border-outline shadow-e3 flex flex-col overflow-visible"
+        className="app-dialog-panel flex max-h-[calc(100dvh-2rem)] w-full max-w-[400px] flex-col overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="px-5 py-4 border-b border-outline flex items-center justify-between">
-          <h2 id="filter-modal-title" className="text-base font-bold text-ink tracking-tight">
+          <h2 id="filter-modal-title" className="text-lg font-bold text-ink">
             Filter contacts
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-11 h-11 min-w-[44px] min-h-[44px] -mr-2 rounded-full flex items-center justify-center text-muted hover:text-ink hover:bg-canvas transition-colors"
+            className="app-dialog-close"
             aria-label="Close filter panel"
           >
             <X className="w-5 h-5" />
@@ -140,7 +140,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
         </div>
 
         {/* Compact Footer */}
-        <div className="px-5 py-3.5 bg-canvas/60 border-t border-outline rounded-b-[16px] flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3 rounded-b-[23px] border-t border-outline bg-canvas/60 px-5 py-3.5">
           <button
             type="button"
             onClick={handleClear}
