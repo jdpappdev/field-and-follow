@@ -110,6 +110,18 @@ dialog:modal,
   touch-action: pan-y pinch-zoom;
 }
 
+[data-page-swipe-surface]:not(:has([data-page-pane]:not([inert]) [data-page-swipe-ignore])),
+[data-page-swipe-surface]:has(> [data-swiping]),
+[data-page-pane="territories"] > main > header,
+[data-page-pane="territories"] [aria-label="Territory view"] {
+  touch-action: pan-y pinch-zoom;
+}
+
+[data-page-track][data-swiping] .glass-card--frosted {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .android-shell,
 .android-shell body,
 .android-shell #root {
