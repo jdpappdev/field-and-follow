@@ -1,0 +1,20 @@
+name-template: 'Field and Follow $NEXT_PATCH_VERSION'
+tag-template: 'v$NEXT_PATCH_VERSION'
+change-template: '- $TITLE (#$NUMBER)'
+categories:
+  - title: Features
+    labels: [feature, enhancement]
+  - title: Fixes
+    labels: [fix, bug]
+  - title: Maintenance
+    labels: [documentation, maintenance]
+template: |
+  ## What changed
+
+  $CHANGES
+
+  ## Release handoff
+
+  Match the tag and app build number to the signed APK. Verify the packaged
+  build, download the release assets, and confirm the catalog PDF describes
+  the same build before publishing.

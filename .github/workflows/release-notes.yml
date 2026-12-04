@@ -1,0 +1,39 @@
+name: Prepare release notes
+
+on:
+  workflow_dispatch:
+    inputs:
+      preview_only:
+        description: Preview the notes in the workflow log
+        type: boolean
+        default: true
+      release_tag:
+        description: Exact release tag, for example v1.0.0+build.8
+        type: string
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate Android release tag
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+\+build\.[1-9][0-9]*$ ]]; then
+            echo "Use the Field and Follow tag format vX.Y.Z+build.N."
+            exit 1
+          fi
+      - name: Prepare the release notes
+        uses: release-drafter/release-drafter@d1a19e60e81a7e650d00a7de9277f87e439117ea # v7.11.0
+        with:
+          tag: ${{ inputs.release_tag }}
+          name: Field and Follow ${{ inputs.release_tag }}
+          dry-run: ${{ inputs.preview_only }}
+          publish: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
