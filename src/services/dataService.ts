@@ -36,6 +36,7 @@ export function generateId(): string {
 export function getExternalUrl(urlStr: string | null | undefined): string {
   if (!urlStr || !urlStr.trim()) return '';
   let trimmed = urlStr.trim();
+  const scheme = /^http:\/\//i.test(trimmed) ? 'http' : 'https';
 
   // Strip duplicate or malformed prefixes like "https://https:", "https:m.me", "http:/m.me", etc.
   while (/^(https?:\/?\/?)+/i.test(trimmed)) {
@@ -47,7 +48,7 @@ export function getExternalUrl(urlStr: string | null | undefined): string {
   if (!trimmed) return '';
 
   try {
-    const parsed = new URL(`https://${trimmed}`);
+    const parsed = new URL(`${scheme}://${trimmed}`);
     return parsed.href;
   } catch {
     return '';
