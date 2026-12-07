@@ -207,7 +207,8 @@ export function validateBackupData(data: unknown): BackupData {
     if (typeof v.personId !== 'string' || !v.personId.trim()) {
       throw new Error(`Visit "${String(v.id)}" is missing a valid "personId".`);
     }
-    if (typeof v.visitedAt !== 'string' || !isDateKey(v.visitedAt.trim().split('T')[0])) {
+    const visitedAt = typeof v.visitedAt === 'string' ? v.visitedAt.trim() : '';
+    if (!isDateKey(visitedAt.split('T')[0]) || !Number.isFinite(Date.parse(visitedAt))) {
       throw new Error(`Visit "${String(v.id)}" is missing a valid "visitedAt" timestamp.`);
     }
     if (v.nextFollowUpDate != null && !isDateKey(v.nextFollowUpDate)) {
@@ -219,7 +220,7 @@ export function validateBackupData(data: unknown): BackupData {
     validatedVisits.push({
       id: String(v.id).trim(),
       personId: String(v.personId).trim(),
-      visitedAt: String(v.visitedAt).trim(),
+      visitedAt,
       durationMinutes: isVisitDuration(v.durationMinutes) ? v.durationMinutes : undefined,
       nextFollowUpDate: typeof v.nextFollowUpDate === 'string' ? v.nextFollowUpDate : null,
       remarks: typeof v.remarks === 'string' ? v.remarks : '',
